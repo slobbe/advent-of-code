@@ -1,7 +1,11 @@
-# Advent of Code
+# Advent of Code 🎄
 
-My [Advent of Code](https://adventofcode.com/) (AoC) puzzle solutions.
+My solutions to [Advent of Code](https://adventofcode.com/).
 
-## License
+## Solutions
 
-[MIT License](/LICENSE)
+- [2026](2026/)
+- [2025](2025/)
+
+Each year has its own solution scripts and input helpers.
+See the README in each directory for details.
