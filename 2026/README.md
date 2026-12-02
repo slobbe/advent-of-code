@@ -27,9 +27,9 @@ Each script prints the answers for both parts.
 - `dayNN.py`: solution for day `NN`.
 - `inputs/dayNN.txt`: personal puzzle input.
 - `inputs/dayNN.test.txt`: example input.
-- `util.py`: helpers to read inputs and print answers.
+- `aoc.py`: helpers to read inputs and print answers.
 
 Input files are excluded from Git.
 
 To use example input, set `is_test=True` in the script's
-`util.read_input(...)` call.
+`aoc.read_input_lines(...)` call.

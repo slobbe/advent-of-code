@@ -1,69 +1,77 @@
-import util
+import aoc
 
-PATTERN = "roygbv"
-INITIAL_POSITION = "r"
-
-
-def distance_matrix(pattern):
-    matrix = []
-    mapping = {c: i for i, c in enumerate(pattern)}
-
-    for i, c1 in enumerate(pattern):
-        r = []
-        for j, c2 in enumerate(pattern):
-            d = j - i
-            r.append(d if d > 0 else len(pattern) + d)
-        matrix.append(r)
-    return matrix, mapping
+WAYPOINT_PATTERN = "roygbv"
+INITIAL_WAYPOINT = "r"
 
 
-def distance(program, matrix, mapping):
-    p = list(program)
+def build_distance_table(pattern):
+    distance_table = []
+    waypoint_indices = {waypoint: i for i, waypoint in enumerate(pattern)}
+
+    for i in range(len(pattern)):
+        row = []
+        for j in range(len(pattern)):
+            distance = j - i
+            row.append(distance if distance > 0 else len(pattern) + distance)
+        distance_table.append(row)
+
+    return distance_table, waypoint_indices
+
+
+def calculate_total_distance(program, distance_table, waypoint_indices):
+    waypoints = list(program)
     total_distance = 0
 
-    for i in range(len(p)):
-        current_color = p[i]
-        previous_color = p[i - 1] if i > 0 else INITIAL_POSITION
-        d = matrix[mapping[previous_color]][mapping[current_color]]
-        total_distance += d
+    for i in range(len(waypoints)):
+        current_waypoint = waypoint_indices[waypoints[i]]
+        previous_waypoint = waypoint_indices[
+            waypoints[i - 1] if i > 0 else INITIAL_WAYPOINT
+        ]
+
+        distance = distance_table[previous_waypoint][current_waypoint]
+        total_distance += distance
 
     return total_distance
 
 
-def rearrange(program, matrix, mapping):
-    p = list(program)
-    occurences = {c: p.count(c) for c in set(p)}
+def maximize_distance(program, distance_table, waypoint_indices):
+    waypoints = list(program)
+    waypoint_counts = {
+        waypoint: waypoints.count(waypoint) for waypoint in set(waypoints)
+    }
 
-    available_colors = list(occurences.keys())
+    ordered_waypoints = []
+    remaining_waypoints = list(waypoint_counts.keys())
+    distances_from_current = distance_table[waypoint_indices[INITIAL_WAYPOINT]]
 
-    current_row = matrix[mapping[INITIAL_POSITION]]
+    while remaining_waypoints:
+        distances = [
+            distances_from_current[waypoint_indices[waypoint]]
+            for waypoint in remaining_waypoints
+        ]
+        farthest_index = distances.index(max(distances))
+        waypoint = remaining_waypoints[farthest_index]
+        ordered_waypoints.append(waypoint)
+        remaining_waypoints.remove(waypoint)
+        distances_from_current = distance_table[waypoint_indices[waypoint]]
 
-    arranged_colors = []
-
-    while available_colors:
-        ds = [current_row[mapping[c]] for c in available_colors]
-        m_index = ds.index(max(ds))
-        color = available_colors[m_index]
-        arranged_colors.append(color)
-        available_colors.remove(color)
-        current_row = matrix[mapping[color]]
-
-    arranged_program = ""
-    for color in arranged_colors:
-        arranged_program += color * occurences[color]
-
-    return arranged_program
+    rearranged_program = "".join(
+        [waypoint * waypoint_counts[waypoint] for waypoint in ordered_waypoints]
+    )
+    return rearranged_program
 
 
 if __name__ == "__main__":
-    input = util.read_input(2, is_test=False)
-    matrix, mapping = distance_matrix(PATTERN)
+    program = aoc.read_input_lines(2, is_test=False)[0]
+    distance_table, waypoint_indices = build_distance_table(WAYPOINT_PATTERN)
 
     # Part 1
-    solution_1 = distance(input[0], matrix, mapping)
+    solution_1 = calculate_total_distance(program, distance_table, waypoint_indices)
 
     # Part 2
-    rearranged_program = rearrange(input[0], matrix, mapping)
-    solution_2 = distance(rearranged_program, matrix, mapping)
+    rearranged_program = maximize_distance(program, distance_table, waypoint_indices)
+    solution_2 = calculate_total_distance(
+        rearranged_program, distance_table, waypoint_indices
+    )
 
-    util.pretty_print([solution_1, solution_2], "Day 2: Fulminating Farmland")
+    aoc.pretty_print([solution_1, solution_2], "Day 2: Fulminating Farmland")
