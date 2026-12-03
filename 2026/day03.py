@@ -1,4 +1,4 @@
-import aoc
+from aoc import AoC
 
 
 def is_square(tree_1, tree_2, tree_map):
@@ -67,7 +67,8 @@ def count_tree_squares(tree_map, grid_aligned):
 
 
 if __name__ == "__main__":
-    tree_map = aoc.read_input_lines(3, is_test=False)
+    aoc = AoC(day=3, title="Foggy Forest")
+    tree_map = aoc.read_input_lines(is_test=False)
 
     # Part 1: grid-aligned squares
     solution_1 = count_tree_squares(tree_map, True)
@@ -75,4 +76,4 @@ if __name__ == "__main__":
     # Part 2: grid-aligned squares + rotated squares
     solution_2 = count_tree_squares(tree_map, False)
 
-    aoc.pretty_print([solution_1, solution_2], "Day 3: Foggy Forest")
+    aoc.pretty_print([solution_1, solution_2])

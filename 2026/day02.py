@@ -1,4 +1,4 @@
-import aoc
+from aoc import AoC
 
 WAYPOINT_PATTERN = "roygbv"
 INITIAL_WAYPOINT = "r"
@@ -62,7 +62,8 @@ def maximize_distance(program, distance_table, waypoint_indices):
 
 
 if __name__ == "__main__":
-    program = aoc.read_input_lines(2, is_test=False)[0]
+    aoc = AoC(day=2, title="Fulminating Farmland")
+    program = aoc.read_input_lines(is_test=False)[0]
     distance_table, waypoint_indices = build_distance_table(WAYPOINT_PATTERN)
 
     # Part 1
@@ -74,4 +75,4 @@ if __name__ == "__main__":
         rearranged_program, distance_table, waypoint_indices
     )
 
-    aoc.pretty_print([solution_1, solution_2], "Day 2: Fulminating Farmland")
+    aoc.pretty_print([solution_1, solution_2])

@@ -1,6 +1,6 @@
 import math
 
-import aoc
+from aoc import AoC
 
 
 def sort_ids_by_frequency(ids):
@@ -10,7 +10,8 @@ def sort_ids_by_frequency(ids):
 
 
 if __name__ == "__main__":
-    container_ids = aoc.read_input_lines(1, is_test=False)
+    aoc = AoC(day=1, title="Dusty Shed")
+    container_ids = aoc.read_input_lines(is_test=False)
 
     ids_by_frequency = sort_ids_by_frequency(container_ids)
 
@@ -20,4 +21,4 @@ if __name__ == "__main__":
     # Part 2: the three least common ids
     solution_2 = math.prod(ids_by_frequency[-3:])
 
-    aoc.pretty_print([solution_1, solution_2], "Day 1: Dusty Shed")
+    aoc.pretty_print([solution_1, solution_2])
