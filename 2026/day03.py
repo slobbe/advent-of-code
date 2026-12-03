@@ -1,7 +1,7 @@
 from aoc import AoC
 
 
-def is_square(tree_1, tree_2, tree_map):
+def has_square(tree_1, tree_2, tree_map):
     if tree_map[tree_1[0]][tree_1[1]] != "#":
         return False
     if tree_map[tree_2[0]][tree_2[1]] != "#":
@@ -27,7 +27,7 @@ def is_square(tree_1, tree_2, tree_map):
     return True
 
 
-def find_next_trees(tree_1, tree_map, grid_aligned):
+def find_candidate_trees(tree_1, tree_map, grid_aligned):
     if tree_map[tree_1[0]][tree_1[1]] != "#":
         return []
 
@@ -57,10 +57,10 @@ def count_tree_squares(tree_map, grid_aligned):
         for j, tree in enumerate(tree_row):
             if tree == "#":
                 tree_1 = (i, j)
-                next_trees = find_next_trees(tree_1, tree_map, grid_aligned)
-                if next_trees:
-                    for tree_2 in next_trees:
-                        if is_square(tree_1, tree_2, tree_map):
+                candidate_trees = find_candidate_trees(tree_1, tree_map, grid_aligned)
+                if candidate_trees:
+                    for tree_2 in candidate_trees:
+                        if has_square(tree_1, tree_2, tree_map):
                             count += 1
 
     return count
