@@ -22,7 +22,7 @@ class AoC:
 
     def pretty_print(self, answers: list[Any]) -> None:
         year = ROOT.name
-        width = 35
+        width = 42
         use_color = sys.stdout.isatty() and "NO_COLOR" not in os.environ
         green = "\033[32m" if use_color else ""
         red = "\033[31m" if use_color else ""
