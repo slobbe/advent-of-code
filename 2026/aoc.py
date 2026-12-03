@@ -1,3 +1,5 @@
+import os
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -20,11 +22,20 @@ class AoC:
 
     def pretty_print(self, answers: list[Any]) -> None:
         year = ROOT.name
-        width = 31
-        print(f" Advent of Code {year} ".center(width, "*"))
-        print(f"Day {self.day}: {self.title}".center(width, " "))
-        print(width * "*")
-        for i, answer in enumerate(answers):
-            print(f" Part {i + 1}:", answer)
+        width = 35
+        use_color = sys.stdout.isatty() and "NO_COLOR" not in os.environ
+        green = "\033[32m" if use_color else ""
+        red = "\033[31m" if use_color else ""
+        gold = "\033[33m" if use_color else ""
+        reset = "\033[0m" if use_color else ""
 
-        print(width * "*")
+        print(f"{green}{width * '*'}{reset}")
+        print(f"{gold}    *{reset}")
+        print(f"{green}   / \\{reset}")
+        print(f"{green}  /   \\{reset}    {red}ADVENT OF CODE {year}{reset}")
+        print(f"{green} /_____\\{reset}   Day {self.day}: {self.title}")
+        print(f"{green}   | |{reset}")
+        print()
+        for i, answer in enumerate(answers):
+            print(f" Part {i + 1}  ->  {gold}{answer}{reset}")
+        print(f"{green}{width * '*'}{reset}")
