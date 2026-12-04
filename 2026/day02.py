@@ -63,7 +63,7 @@ def maximize_distance(program, distance_table, waypoint_indices):
 
 if __name__ == "__main__":
     aoc = AoC(day=2, title="Fulminating Farmland")
-    program = aoc.read_input(is_test=False)[0]
+    program, = aoc.read_input(is_test=False)
 
     # Part 1
     def solution_1():

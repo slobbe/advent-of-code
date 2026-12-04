@@ -10,19 +10,38 @@ INPUT_DIR = ROOT / "inputs"
 
 
 class AoC:
+    """Read puzzle input and run, time, and print each solution."""
+
     def __init__(self, day: int, title: str) -> None:
+        """Initialize with the day number and title of the puzzle."""
         self.day = day
         self.title = title
 
-    def read_input(self, is_test: bool = False) -> list[str]:
+
+    def read_input[T](
+        self, *, is_test: bool = False, parse_line: Callable[[str], T] | None = None
+    ) -> list[str] | list[T]:
+        """Read lines as strings, or apply `parse_line` to each line.
+
+        Use `is_test=True` for example input. Use `parse_line=int` for numbers,
+        `parse_line=list` for character grids, or
+        `parse_line=lambda line: [int(c) for c in line]` for digit grids.
+        """
         file_ext = ".txt" if not is_test else ".test.txt"
         day_num = str(self.day).zfill(2)
         file_name = f"day{day_num}{file_ext}"
         path = INPUT_DIR / file_name
 
-        return path.read_text(encoding="utf-8").rstrip("\n").splitlines()
+        lines = path.read_text(encoding="utf-8").rstrip("\n").splitlines()
+        if parse_line is None:
+            return lines
+        return [parse_line(line) for line in lines]
 
     def run(self, solutions: list[Callable[[], Any]]) -> None:
+        """Call zero-argument solutions in order and print answers and elapsed times.
+
+        Timings exclude printing and setup outside the solution functions.
+        """
         year = ROOT.name
         width = 42
         use_color = sys.stdout.isatty() and "NO_COLOR" not in os.environ

@@ -20,8 +20,9 @@ From the repository root:
    ```
 
 Use the matching day number for other solutions.
+
 Each script prints the answer and elapsed time for each part.
-`AoC.run` takes zero-argument functions and times each call.
+
 The timings exclude input reading and shared setup before the calls.
 
 ## Files
@@ -29,9 +30,4 @@ The timings exclude input reading and shared setup before the calls.
 - `dayNN.py`: solution for day `NN`.
 - `inputs/dayNN.txt`: personal puzzle input.
 - `inputs/dayNN.test.txt`: example input.
-- `aoc.py`: helpers to read inputs and print answers.
-
-Input files are excluded from Git.
-
-To use example input, set `is_test=True` in the script's
-`aoc.read_input(...)` call.
+- `aoc.py`: helper class to read inputs, print answers and time solutions.
