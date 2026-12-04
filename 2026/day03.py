@@ -13,13 +13,23 @@ def has_square(tree_1, tree_2, tree_map):
         return False
 
     tree_3 = (tree_2[0] + delta[1], tree_2[1] - delta[0])
-    if tree_3[0] >= len(tree_map) or tree_3[0] < 0 or tree_3[1] >= len(tree_map[0]) or tree_3[1] < 0:
+    if (
+        tree_3[0] >= len(tree_map)
+        or tree_3[0] < 0
+        or tree_3[1] >= len(tree_map[0])
+        or tree_3[1] < 0
+    ):
         return False
     if tree_map[tree_3[0]][tree_3[1]] != "#":
         return False
 
     tree_4 = (tree_1[0] + delta[1], tree_1[1] - delta[0])
-    if tree_4[0] >= len(tree_map) or tree_4[0] < 0 or tree_4[1] >= len(tree_map[0]) or tree_4[1] < 0:
+    if (
+        tree_4[0] >= len(tree_map)
+        or tree_4[0] < 0
+        or tree_4[1] >= len(tree_map[0])
+        or tree_4[1] < 0
+    ):
         return False
     if tree_map[tree_4[0]][tree_4[1]] != "#":
         return False
@@ -68,12 +78,14 @@ def count_tree_squares(tree_map, grid_aligned):
 
 if __name__ == "__main__":
     aoc = AoC(day=3, title="Foggy Forest")
-    tree_map = aoc.read_input_lines(is_test=False)
+    tree_map = aoc.read_input(is_test=False)
 
     # Part 1: grid-aligned squares
-    solution_1 = count_tree_squares(tree_map, True)
+    def solution_1():
+        return count_tree_squares(tree_map, True)
 
     # Part 2: grid-aligned squares + rotated squares
-    solution_2 = count_tree_squares(tree_map, False)
+    def solution_2():
+        return count_tree_squares(tree_map, False)
 
-    aoc.pretty_print([solution_1, solution_2])
+    aoc.run([solution_1, solution_2])

@@ -27,12 +27,14 @@ def find_smallest_instruction(barcode):
 
 if __name__ == "__main__":
     aoc = AoC(day=4, title="Perilous Pier")
-    barcodes = aoc.read_input_lines(is_test=False)
+    barcodes = aoc.read_input(is_test=False)
 
     # Part 1: sum of required instructions
-    solution_1 = sum(find_smallest_instruction(barcode) for barcode in barcodes)
+    def solution_1():
+        return sum(find_smallest_instruction(barcode) for barcode in barcodes)
 
     # Part 2: required instructions for the combined barcode
-    solution_2 = find_smallest_instruction("".join(barcodes))
+    def solution_2():
+        return find_smallest_instruction("".join(barcodes))
 
-    aoc.pretty_print([solution_1, solution_2])
+    aoc.run([solution_1, solution_2])

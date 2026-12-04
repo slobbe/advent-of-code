@@ -63,16 +63,21 @@ def maximize_distance(program, distance_table, waypoint_indices):
 
 if __name__ == "__main__":
     aoc = AoC(day=2, title="Fulminating Farmland")
-    program = aoc.read_input_lines(is_test=False)[0]
-    distance_table, waypoint_indices = build_distance_table(WAYPOINT_PATTERN)
+    program = aoc.read_input(is_test=False)[0]
 
     # Part 1
-    solution_1 = calculate_total_distance(program, distance_table, waypoint_indices)
+    def solution_1():
+        distance_table, waypoint_indices = build_distance_table(WAYPOINT_PATTERN)
+        return calculate_total_distance(program, distance_table, waypoint_indices)
 
     # Part 2
-    rearranged_program = maximize_distance(program, distance_table, waypoint_indices)
-    solution_2 = calculate_total_distance(
-        rearranged_program, distance_table, waypoint_indices
-    )
+    def solution_2():
+        distance_table, waypoint_indices = build_distance_table(WAYPOINT_PATTERN)
+        rearranged_program = maximize_distance(
+            program, distance_table, waypoint_indices
+        )
+        return calculate_total_distance(
+            rearranged_program, distance_table, waypoint_indices
+        )
 
-    aoc.pretty_print([solution_1, solution_2])
+    aoc.run([solution_1, solution_2])

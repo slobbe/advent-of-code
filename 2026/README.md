@@ -20,7 +20,9 @@ From the repository root:
    ```
 
 Use the matching day number for other solutions.
-Each script prints the answers for both parts.
+Each script prints the answer and elapsed time for each part.
+`AoC.run` takes zero-argument functions and times each call.
+The timings exclude input reading and shared setup before the calls.
 
 ## Files
 
@@ -32,4 +34,4 @@ Each script prints the answers for both parts.
 Input files are excluded from Git.
 
 To use example input, set `is_test=True` in the script's
-`aoc.read_input_lines(...)` call.
+`aoc.read_input(...)` call.
