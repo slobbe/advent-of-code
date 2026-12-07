@@ -1,6 +1,4 @@
-from calendar import c
 from collections import deque
-from operator import mod
 
 from aoc import AoC
 
@@ -116,7 +114,7 @@ def find_coordinate(connections, coordinates, target_node):
 
 
 def find_middle_coordinate(connections, coordinates, rings):
-    middle_node, = rings[-1]
+    (middle_node,) = rings[-1]
     radius = len(rings) - 1
     node_rings = {node: i for i, ring in enumerate(rings) for node in ring}
     candidates = [
@@ -129,12 +127,14 @@ def find_middle_coordinate(connections, coordinates, rings):
         )
     ]
     if len(candidates) != 1:
-        raise ValueError(f"Expected one middle coordinate, found {len(candidates)} candidates")
+        raise ValueError(
+            f"Expected one middle coordinate, found {len(candidates)} candidates"
+        )
     return candidates[0]
 
 
 def find_node_coordinate(connections, coordinates, rings, target_node):
-    middle_node, = rings[-1]
+    (middle_node,) = rings[-1]
     middle_coord = coordinates[middle_node]
     radius = len(rings) - 1
     target_ring = next(i for i, ring in enumerate(rings) if target_node in ring)
@@ -146,7 +146,9 @@ def find_node_coordinate(connections, coordinates, rings, target_node):
         == target_ring
     ]
     if len(candidates) != 1:
-        raise ValueError(f"Expected one node coordinate, found {len(candidates)} candidates")
+        raise ValueError(
+            f"Expected one node coordinate, found {len(candidates)} candidates"
+        )
     return candidates[0]
 
 
@@ -160,7 +162,7 @@ if __name__ == "__main__":
     def solution_1():
         all_connections = find_all_connections(instruction_manual)
         rings = find_rings(all_connections)
-        middle_node, = rings[-1]
+        (middle_node,) = rings[-1]
         return middle_node
 
     # Part 2
@@ -169,10 +171,8 @@ if __name__ == "__main__":
         rings = find_rings(
             {node: targets[:] for node, targets in all_connections.items()}
         )
-        middle_node, = rings[-1]
-        middle_coord = find_middle_coordinate(
-            all_connections, known_coordinates, rings
-        )
+        (middle_node,) = rings[-1]
+        middle_coord = find_middle_coordinate(all_connections, known_coordinates, rings)
         reference_coordinates = {**known_coordinates, middle_node: middle_coord}
         coord = find_node_coordinate(
             all_connections, reference_coordinates, rings, target_node
