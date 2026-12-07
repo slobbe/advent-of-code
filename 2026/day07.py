@@ -1,209 +1,14 @@
-from fractions import Fraction
+from math import gcd
 
 from aoc import AoC
 
 
-def parse_instruction(instruction):
-    if "at" in instruction:
-        location, coordinate = instruction.split("is at")
-        location = location.strip()
-        coordinate = tuple(map(int, coordinate.strip().split(",")))
-
-        return [(location, "AT", coordinate)]
-
-    if "between" in instruction:
-        location, boundaries = instruction.split("is between")
-        location = location.strip()
-
-        left_location, right_location = [b.strip() for b in boundaries.split("and")]
-
-        return [
-            (location, "BETWEEN", (left_location, right_location)),
-            (left_location, "ENDPOINT", (location, right_location)),
-            (right_location, "ENDPOINT", (location, left_location)),
-        ]
-
-    if "from" in instruction:
-        location, reference = instruction.split("is")
-        location = location.strip()
-
-        delta, ref_location = [r.strip() for r in reference.split("from")]
-
-        delta = tuple(map(int, delta.strip().split(",")))
-        delta_rev = (-delta[0], -delta[1])
-
-        return [
-            (location, "DELTA", (ref_location, delta)),
-            (ref_location, "DELTA", (location, delta_rev)),
-        ]
-
-    return [("", "_NONE_", (0, 0))]
-
-
-def relevant_instructions(location, instructions):
-    return [
-        item
-        for instr in instructions
-        if location in instr.split(" ")
-        for item in parse_instruction(instr)
-    ]
-
-
-def try_resolve(unresolved, known_locations, instructions):
-    new_unresolved = []
-    new_resolved = []
-    for instr in unresolved:
-        if instr[1] == "AT":
-            known_locations[instr[0]] = instr[2]
-            new_resolved.append(instr)
-
-        if instr[1] == "DELTA":
-            l, d = instr[2]
-            if l in known_locations:
-                k_x, k_y = known_locations[l]
-                known_locations[instr[0]] = (k_x + d[0], k_y + d[1])
-                new_resolved.append(instr)
-            else:
-                relevant_new_instr = relevant_instructions(instr[2][0], instructions)
-                new_unresolved.extend(relevant_new_instr)
-
-        if instr[1] == "BETWEEN":
-            l, r = instr[2]
-            if l in known_locations and r in known_locations:
-                l_x, l_y = known_locations[l]
-                r_x, r_y = known_locations[r]
-
-                new_x = (l_x + r_x) // 2
-                new_y = (l_y + r_y) // 2
-                known_locations[instr[0]] = (new_x, new_y)
-                new_resolved.append(instr)
-            else:
-                for dependency in (l, r):
-                    if dependency not in known_locations:
-                        new_unresolved.extend(
-                            relevant_instructions(dependency, instructions)
-                        )
-        if instr[1] == "ENDPOINT":
-            midpoint, other = instr[2]
-
-            if midpoint in known_locations and other in known_locations:
-                m_x, m_y = known_locations[midpoint]
-                o_x, o_y = known_locations[other]
-                known_locations[instr[0]] = (
-                    2 * m_x - o_x,
-                    2 * m_y - o_y,
-                )
-                new_resolved.append(instr)
-            else:
-                for dependency in (midpoint, other):
-                    if dependency not in known_locations:
-                        new_unresolved.extend(
-                            relevant_instructions(dependency, instructions)
-                        )
-
-    return new_unresolved, new_resolved
-
-
-def location(start, instructions):
-    start_instr = relevant_instructions(start, instructions)
-
-    known_locations = {}
-    unresolved = set(start_instr)
-
-    while len(unresolved) > 0:
-        if start in known_locations:
-            return known_locations[start]
-
-        new_unresolved, new_resolved = try_resolve(
-            unresolved, known_locations, instructions
-        )
-
-        discovered = set(new_unresolved) - unresolved
-
-        if not new_resolved and not discovered:
-            raise ValueError(
-                f"Cannot resolve location {start}\n"
-                f"Known: {known_locations}\n"
-                f"Unresolved: {sorted(unresolved)}"
-            )
-
-        unresolved.difference_update(new_resolved)
-        unresolved.update(discovered)
-
-    if start in known_locations:
-        return known_locations[start]
-    else:
-        raise ValueError(f"Start location {start} not found")
-
-
-def build_matrix(instructions):
-    parsed = []
-
-    for instruction in instructions:
-        name, relation = instruction.split(" is ", 1)
-
-        if relation.startswith("at "):
-            coordinate = tuple(map(int, relation[3:].split(",")))
-            parsed.append((name, "AT", coordinate))
-
-        elif relation.startswith("between "):
-            left, right = relation[8:].split(" and ")
-            parsed.append((name, "BETWEEN", (left, right)))
-
-        else:
-            delta, reference = relation.split(" from ")
-            delta = tuple(map(int, delta.split(",")))
-            parsed.append((name, "DELTA", (reference, delta)))
-
-    names = set()
-
-    for name, kind, data in parsed:
-        names.add(name)
-
-        if kind == "DELTA":
-            names.add(data[0])
-        elif kind == "BETWEEN":
-            names.update(data)
-
-    column_index = {name: index for index, name in enumerate(sorted(names))}
-
-    matrix = []
-    rhs = []
-
-    for name, kind, data in parsed:
-        row = [0] * len(column_index)
-
-        if kind == "AT":
-            # A = coordinate
-            row[column_index[name]] += 1
-            coordinate = data
-
-        elif kind == "DELTA":
-            # A - B = delta
-            reference, delta = data
-            row[column_index[name]] += 1
-            row[column_index[reference]] -= 1
-            coordinate = delta
-
-        elif kind == "BETWEEN":
-            # 2*A - B - C = 0
-            left, right = data
-            row[column_index[name]] += 2
-            row[column_index[left]] -= 1
-            row[column_index[right]] -= 1
-            coordinate = (0, 0)
-
-        matrix.append(row)
-        rhs.append(list(coordinate))
-
-    return matrix, rhs, column_index
-
-
 def eliminate(augmented):
-    rows = [[Fraction(value) for value in row] for row in augmented]
+    """Use fraction-free Gauss–Jordan elimination with Bareiss updates."""
+    rows = [row[:] for row in augmented]
     variable_count = len(rows[0]) - 2
     pivot_row = 0
-    pivots = {}
+    previous_pivot = 1
 
     for column in range(variable_count):
         # Find a nonzero coefficient at or below the current row.
@@ -224,25 +29,21 @@ def eliminate(augmented):
             rows[pivot_row],
         )
 
-        # Make the pivot coefficient equal to 1.
-        divisor = rows[pivot_row][column]
-        rows[pivot_row] = [value / divisor for value in rows[pivot_row]]
-
-        # Remove this variable from every other row.
-        for index in range(len(rows)):
+        pivot = rows[pivot_row][column]
+        for index, row in enumerate(rows):
             if index == pivot_row:
                 continue
 
-            factor = rows[index][column]
-            if factor == 0:
-                continue
+            factor = row[column]
+            # Even zero-factor rows must be scaled to preserve exact division.
+            for entry in range(len(row)):
+                if entry == column:
+                    continue
+                numerator = pivot * row[entry] - factor * rows[pivot_row][entry]
+                row[entry] = numerator // previous_pivot
+            row[column] = 0
 
-            rows[index] = [
-                value - factor * pivot_value
-                for value, pivot_value in zip(rows[index], rows[pivot_row])
-            ]
-
-        pivots[column] = pivot_row
+        previous_pivot = pivot
         pivot_row += 1
 
         if pivot_row == len(rows):
@@ -253,7 +54,178 @@ def eliminate(augmented):
             if row[-2] != 0 or row[-1] != 0:
                 raise ValueError("The instructions contradict each other")
 
-    return rows, pivots
+        divisor = gcd(*row)
+        if divisor:
+            row[:] = [value // divisor for value in row]
+
+    return rows
+
+
+def instruction_parser(instruction):
+    """Return location coefficients and the x/y right-hand side."""
+    lhs, relation = instruction.split(" is ", 1)
+    lhs = lhs.strip()
+
+    if relation.startswith("at "):
+        return {lhs: 1}, tuple(map(int, relation[3:].split(",")))
+
+    if relation.startswith("between "):
+        left, right = relation[8:].split(" and ")
+        coefficients = {lhs: 2}
+        for label in (left.strip(), right.strip()):
+            coefficients[label] = coefficients.get(label, 0) - 1
+        rhs = (0, 0)
+    else:
+        delta, reference = relation.split(" from ")
+        coefficients = {lhs: 1}
+        reference = reference.strip()
+        coefficients[reference] = coefficients.get(reference, 0) - 1
+        rhs = tuple(map(int, delta.split(",")))
+
+    return {
+        label: coefficient
+        for label, coefficient in coefficients.items()
+        if coefficient != 0
+    }, rhs
+
+
+def simple_reduce(instructions, known_locations):
+    aliases = {}
+
+    def canonical(label):
+        while label in aliases:
+            label = aliases[label]
+        return label
+
+    while True:
+        previous_known = known_locations.copy()
+
+        # Preserve original labels while keeping alias chains short.
+        for label in aliases:
+            aliases[label] = canonical(label)
+
+        for label, coordinate in list(known_locations.items()):
+            representative = canonical(label)
+            if (
+                representative in known_locations
+                and known_locations[representative] != coordinate
+            ):
+                raise ValueError("The instructions contradict each other")
+            known_locations[representative] = coordinate
+
+        for label, representative in aliases.items():
+            if representative in known_locations:
+                coordinate = known_locations[representative]
+                if label in known_locations and known_locations[label] != coordinate:
+                    raise ValueError("The instructions contradict each other")
+                known_locations[label] = coordinate
+
+        reduced_instr = []
+        seen = set()
+
+        for original_coefficients, original_rhs in instructions:
+            coefficients = {}
+            rhs_x, rhs_y = original_rhs
+            for label, coefficient in original_coefficients.items():
+                label = canonical(label)
+                if label in known_locations:
+                    x, y = known_locations[label]
+                    rhs_x -= coefficient * x
+                    rhs_y -= coefficient * y
+                else:
+                    coefficients[label] = coefficients.get(label, 0) + coefficient
+
+            coefficients = {
+                label: coefficient
+                for label, coefficient in coefficients.items()
+                if coefficient != 0
+            }
+            rhs = (rhs_x, rhs_y)
+
+            if not coefficients:
+                if rhs != (0, 0):
+                    raise ValueError("The instructions contradict each other")
+                continue
+
+            if len(coefficients) == 1:
+                label, coefficient = next(iter(coefficients.items()))
+                coordinate = (rhs[0] // coefficient, rhs[1] // coefficient)
+                if label in known_locations and known_locations[label] != coordinate:
+                    raise ValueError("The instructions contradict each other")
+                known_locations[label] = coordinate
+                continue
+
+            if len(coefficients) == 2 and rhs == (0, 0):
+                left, right = sorted(coefficients)
+                if coefficients[left] == -coefficients[right]:
+                    aliases[right] = left
+                    continue
+
+            key = (tuple(sorted(coefficients.items())), rhs)
+            if key not in seen:
+                seen.add(key)
+                reduced_instr.append((coefficients, rhs))
+
+        if reduced_instr == instructions and known_locations == previous_known:
+            alias_instructions = [
+                ({label: 1, canonical(label): -1}, (0, 0))
+                for label in sorted(aliases)
+                if label not in known_locations
+            ]
+            return reduced_instr + alias_instructions, known_locations
+
+        instructions = reduced_instr
+
+
+def complex_reduce(instructions, known_locations):
+    if not instructions:
+        return instructions, known_locations
+
+    labels = sorted({label for coefficients, _ in instructions for label in coefficients})
+    augmented = [
+        [coefficients.get(label, 0) for label in labels] + list(rhs)
+        for coefficients, rhs in instructions
+    ]
+    reduced = eliminate(augmented)
+
+    reduced_instructions = []
+    for row in reduced:
+        coefficients = {
+            label: row[column]
+            for column, label in enumerate(labels)
+            if row[column] != 0
+        }
+        coordinate = tuple(row[-2:])
+
+        if not coefficients:
+            continue
+
+        if len(coefficients) == 1:
+            label, coefficient = next(iter(coefficients.items()))
+            if all(value % coefficient == 0 for value in coordinate):
+                coordinate = tuple(value // coefficient for value in coordinate)
+                if label in known_locations and known_locations[label] != coordinate:
+                    raise ValueError("The instructions contradict each other")
+                known_locations[label] = coordinate
+                continue
+
+        # Keep non-integer coordinates as equations instead of rounding them.
+        reduced_instructions.append((coefficients, coordinate))
+
+    return reduced_instructions, known_locations
+
+
+def location(start, instructions):
+    parsed = [instruction_parser(instruction) for instruction in instructions]
+    remaining, known = simple_reduce(parsed, {})
+
+    if start not in known:
+        remaining, known = complex_reduce(remaining, known)
+
+    if start not in known:
+        raise ValueError(f"Location {start} has no uniquely determined integer coordinate")
+
+    return known[start]
 
 
 if __name__ == "__main__":
@@ -262,33 +234,12 @@ if __name__ == "__main__":
 
     # Part 1
     def solution_1():
-        shovel_location = location("SHOVEL", location_instructions)
-        return ",".join(str(x) for x in shovel_location)
+        coordinate = location("SHOVEL", location_instructions)
+        return f"{coordinate[0]},{coordinate[1]}"
 
     # Part 2
     def solution_2():
-        matrix, rhs, column_index = build_matrix(location_instructions)
-
-        augmented = [row + coordinate for row, coordinate in zip(matrix, rhs)]
-
-        reduced, pivots = eliminate(augmented)
-
-        target_column = column_index["X"]
-
-        if target_column not in pivots:
-            raise ValueError("X is not uniquely determined")
-
-        target_row = reduced[pivots[target_column]]
-        variable_count = len(column_index)
-
-        if any(
-            target_row[column] != 0
-            for column in range(variable_count)
-            if column != target_column
-        ):
-            raise ValueError("X still depends on unknown locations")
-
-        x, y = target_row[-2:]
-        return f"{x},{y}"
+        coordinate = location("X", location_instructions)
+        return f"{coordinate[0]},{coordinate[1]}"
 
     aoc.run([solution_1, solution_2])
