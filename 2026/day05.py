@@ -102,7 +102,7 @@ def press_buttons(initial_state, buttons, max_presses=None):
 
 if __name__ == "__main__":
     aoc = AoC(day=5, title="Rhythmic Factory")
-    (buttons,) = aoc.read_input(is_test=False, parse_line=lambda s: s.split())
+    (buttons,) = aoc.read_input(parse_line=lambda s: s.split())
 
     # Part 1: sum of total numbers reachable with 3 button presses
     def solution_1():

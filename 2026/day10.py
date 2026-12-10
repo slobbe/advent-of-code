@@ -113,7 +113,7 @@ def shortest_path(robots, region):
 
 if __name__ == "__main__":
     aoc = AoC(day=10, title="Icy Expanse")
-    all_regions = aoc.read_input(is_test=False, parse_line=list)
+    all_regions = aoc.read_input(parse_line=list)
     regions = parse_regions(all_regions)
 
     # Part 1

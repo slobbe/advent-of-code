@@ -27,7 +27,7 @@ def find_smallest_instruction(barcode):
 
 if __name__ == "__main__":
     aoc = AoC(day=4, title="Perilous Pier")
-    barcodes = aoc.read_input(is_test=False)
+    barcodes = aoc.read_input()
 
     # Part 1: sum of required instructions
     def solution_1():

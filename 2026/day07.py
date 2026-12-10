@@ -230,7 +230,7 @@ def location(start, instructions):
 
 if __name__ == "__main__":
     aoc = AoC(day=7, title="Lava Flows")
-    location_instructions = aoc.read_input(is_test=False)
+    location_instructions = aoc.read_input()
 
     # Part 1
     def solution_1():

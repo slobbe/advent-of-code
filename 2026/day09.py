@@ -1,15 +1,10 @@
-from aoc import AoC
 from collections import deque
 
+from aoc import AoC
+
+
 def board_printing_duration(board):
-    base_print_time_ms = {
-        "|": 2,
-        "-": 3,
-        "F": 5,
-        "7": 7,
-        "L": 11,
-        "J": 13
-    }
+    base_print_time_ms = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13}
 
     def position_factor(position):
         base = 1
@@ -22,7 +17,7 @@ def board_printing_duration(board):
 
     for i in range(len(board)):
         for j, trace in enumerate(board[i]):
-            if trace in base_print_time_ms.keys():
+            if trace in base_print_time_ms:
                 total_ms += base_print_time_ms[trace] * position_factor((i, j))
 
     return total_ms
@@ -46,9 +41,7 @@ def possible_traces(position, board):
     }
     possibilities = set(directions)
 
-    for row_step, column_step in (
-        (-1, 0), (1, 0), (0, -1), (0, 1)
-    ):
+    for row_step, column_step in ((-1, 0), (1, 0), (0, -1), (0, 1)):
         next_row = row + row_step
         next_column = column + column_step
         neighbor = (
@@ -88,9 +81,7 @@ def fill_forced_traces(board):
                 traces = possible_traces((row, column), repaired_board)
 
                 if not traces:
-                    raise ValueError(
-                        f"No valid trace at {(row, column)}"
-                    )
+                    raise ValueError(f"No valid trace at {(row, column)}")
 
                 if len(traces) == 1:
                     repaired_board[row][column] = next(iter(traces))
@@ -136,10 +127,10 @@ def connection_graph(board):
 
                 for direction in directions[trace]:
                     next_trace = cell(neighbor(position, direction))
-                    if next_trace != "." and opposite(direction) not in directions.get(next_trace, ()):
-                        raise ValueError(
-                            f"Invalid fixed connection at {position}"
-                        )
+                    if next_trace != "." and opposite(direction) not in directions.get(
+                        next_trace, ()
+                    ):
+                        raise ValueError(f"Invalid fixed connection at {position}")
             elif trace != "#":
                 raise ValueError(f"Unknown trace {trace!r} at {position}")
 
@@ -200,9 +191,7 @@ def connection_graph(board):
 
             entry_direction = opposite(direction)
             direction = next(
-                step
-                for step in directions[cell(position)]
-                if step != entry_direction
+                step for step in directions[cell(position)] if step != entry_direction
             )
 
         fixed_cycles.append(tuple(cycle))
@@ -233,9 +222,7 @@ def find_single_circuit(board):
     # Domains contain only static candidates. Propagation narrows them.
     domains = {}
     for position, edges in graph.items():
-        mandatory = {
-            port for port, edge in edges.items() if edge["cells"]
-        }
+        mandatory = {port for port, edge in edges.items() if edge["cells"]}
 
         domains[position] = frozenset(
             trace
@@ -306,9 +293,8 @@ def find_single_circuit(board):
                         component.add(target)
                         pending.append(target)
 
-            if (
-                len(component) < len(graph)
-                and all(forced_degree[position] == 2 for position in component)
+            if len(component) < len(graph) and all(
+                forced_degree[position] == 2 for position in component
             ):
                 return False
 
@@ -325,10 +311,7 @@ def find_single_circuit(board):
                 entry = edge["entry"]
 
                 # Both endpoints must agree whether this edge is used.
-                allowed = {
-                    port in directions[trace]
-                    for trace in domains[position]
-                }
+                allowed = {port in directions[trace] for trace in domains[position]}
                 previous = domains[target]
                 narrowed = frozenset(
                     trace
@@ -348,11 +331,7 @@ def find_single_circuit(board):
 
     def next_position():
         return min(
-            (
-                position
-                for position in graph
-                if len(domains[position]) > 1
-            ),
+            (position for position in graph if len(domains[position]) > 1),
             key=lambda position: len(domains[position]),
             default=None,
         )
@@ -362,7 +341,6 @@ def find_single_circuit(board):
         for (row, column), candidates in domains.items():
             result[row][column] = next(iter(candidates))
         return result
-
 
     if not propagate(graph):
         return None
@@ -398,18 +376,20 @@ def find_single_circuit(board):
         if position is None:
             return filled_board()
 
-        stack.append((
-            position,
-            iter(sorted(domains[position])),
-            len(trail),
-        ))
+        stack.append(
+            (
+                position,
+                iter(sorted(domains[position])),
+                len(trail),
+            )
+        )
 
     return None
 
 
 if __name__ == "__main__":
     aoc = AoC(day=9, title="Peaceful Parlor")
-    damaged_mainboard = aoc.read_input(is_test=False, parse_line=list)
+    damaged_mainboard = aoc.read_input(parse_line=list)
 
     # Part 1
     def solution_1():
@@ -428,6 +408,5 @@ if __name__ == "__main__":
         printing_duration_ms = board_printing_duration(mainboard)
 
         return printing_duration_ms
-
 
     aoc.run([solution_1, solution_2])

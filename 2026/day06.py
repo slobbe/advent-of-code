@@ -154,7 +154,7 @@ def find_node_coordinate(connections, coordinates, rings, target_node):
 
 if __name__ == "__main__":
     aoc = AoC(day=6, title="Obscured Airfield")
-    instruction_manual = aoc.read_input(is_test=False)
+    instruction_manual = aoc.read_input()
     target_node = TARGET_NODE
     known_coordinates = COORDINATES
 

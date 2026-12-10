@@ -78,7 +78,7 @@ def count_tree_squares(tree_map, grid_aligned):
 
 if __name__ == "__main__":
     aoc = AoC(day=3, title="Foggy Forest")
-    tree_map = aoc.read_input(is_test=False, parse_line=list)
+    tree_map = aoc.read_input(parse_line=list)
 
     # Part 1: grid-aligned squares
     def solution_1():

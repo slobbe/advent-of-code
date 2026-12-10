@@ -12,14 +12,14 @@ INPUT_DIR = ROOT / "inputs"
 class AoC:
     """Read puzzle input and run, time, and print each solution."""
 
-    def __init__(self, day: int, title: str) -> None:
+    def __init__(self, day: int, title: str, is_test: bool = False) -> None:
         """Initialize with the day number and title of the puzzle."""
         self.day = day
         self.title = title
-
+        self.is_test = is_test
 
     def read_input[T](
-        self, *, is_test: bool = False, parse_line: Callable[[str], T] | None = None
+        self, *, parse_line: Callable[[str], T] | None = None
     ) -> list[str] | list[T]:
         """Read lines as strings, or apply `parse_line` to each line.
 
@@ -27,7 +27,7 @@ class AoC:
         `parse_line=list` for character grids, or
         `parse_line=lambda line: [int(c) for c in line]` for digit grids.
         """
-        file_ext = ".txt" if not is_test else ".test.txt"
+        file_ext = ".txt" if not self.is_test else ".test.txt"
         day_num = str(self.day).zfill(2)
         file_name = f"day{day_num}{file_ext}"
         path = INPUT_DIR / file_name
@@ -50,16 +50,27 @@ class AoC:
         gold = "\033[33m" if use_color else ""
         reset = "\033[0m" if use_color else ""
 
-        print(f"{green}{width * '*'}{reset}")
-        print(f"{gold}    *{reset}")
-        print(f"{green}   / \\{reset}")
-        print(f"{green}  /   \\{reset}    {red}ADVENT OF CODE {year}{reset}")
-        print(f"{green} /_____\\{reset}   Day {self.day}: {self.title}")
-        print(f"{green}   | |{reset}")
-        print()
+        answers = []
         for i, solve in enumerate(solutions, start=1):
             started_at = perf_counter()
             answer = solve()
             elapsed = perf_counter() - started_at
-            print(f" Part {i}  ->  {gold}{answer}{reset}  ({elapsed:.3f} s)")
+
+            answers.append([answer, elapsed])
+
+        max_answer = max([len(str(a)) for a, _ in answers])
+
+        print(f"{green}{width * '*'}{reset}")
+        print(f"{gold}    *{reset}")
+        print(f"{green}   / \\{reset}     {red}ADVENT OF CODE {year}{reset}")
+        print(f"{green}  /   \\{reset}    Day {self.day}: {self.title}")
+        print(f"{green} /_____\\{reset}")
+        print(f"{green}   | |{reset}")
+        print()
+        for i, (answer, elapsed) in enumerate(answers, start=1):
+            answer_str = str(answer).rjust(max_answer)
+            answer_display = (
+                f"[ {answer_str} ]" if self.is_test else f"{gold}{answer_str}{reset}"
+            )
+            print(f" Part {i}  ->  {answer_display}  ({elapsed:.3f} s)")
         print(f"{green}{width * '*'}{reset}")

@@ -45,7 +45,7 @@ def find_seed_index(position, seed):
 
 if __name__ == "__main__":
     aoc = AoC(day=8, title="Word Press")
-    parameters = aoc.read_input(is_test=False, parse_line=lambda l: l.split(": ")[-1])
+    parameters = aoc.read_input(parse_line=lambda l: l.split(": ")[-1])
 
     # Part 1
     def solution_1():
